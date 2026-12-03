@@ -34,7 +34,7 @@ function rec3(f){
  return{cm,p1,extra,blocked,p2,blocked2,p3,w3,d};
 }
 function hier(n,d){const p=PRE[n];let s='';if(p&&p.length)s+=`<div class="lg">🔗 위계: ${p.map(g=>g.join(' 또는 ')).join(', ')}을(를) 이수한 뒤 듣는 과목입니다 (입력한 2학년 과목 기준으로 충족).</div>`;else if(SOFT[n]&&!d.has(nz(SOFT[n])))s+=`<div class="lg">🔗 권장 선수과목: ${SOFT[n]} (아직 입력하지 않았어요)</div>`;return s}
-function row3(n,cm,fallback,d){const r=cm[n];const why=r?`<span class="bd ${r[0]}">${LV[r[0]]}</span>${r[1]}`:fallback;return `<div class="row"><span class="c ${r&&r[0]==='c'?'core':''}">${n}</span><div class="why">${evBadge(n)}${why}${hier(n,d)}</div></div>`}
+function row3(n,cm,fallback,d){const r=cm[n];const why=r?`<span class="bd ${r[0]}">${LV[r[0]]}</span>${r[1]}`:fallback;return `<div class="row"><span class="c ${r&&r[0]==='c'?'core':''}">${dot(n)}${n}</span><div class="why">${evBadge(n)}${why}${hier(n,d)}</div></div>`}
 function view3(f){
  const R=rec3(f),s4=SLOTS.s4,s5=SLOTS.s5;
  let h=`<h2>📘 3학년 선택과목 추천</h2><div class="note"><b>평가 안내</b> — 우리 학교 편제표에서 <b>융합선택</b> 과목은 등급 없이 절대평가로 운영한다고 안내받아 3학년 2학기 추천에서 먼저 골랐습니다. 다만 교육부 2028 대입 확정안은 <b>사회·과학 교과의 융합선택 9과목</b>(여행지리, 역사로 탐구하는 현대 세계, 사회문제 탐구, 윤리문제 탐구 등)만 상대평가 등급을 기재하지 않는다고 하므로, 국어·영어·기술가정 융합선택 과목의 평가 방식은 교무부에서 꼭 확인하세요. 일반선택·진로선택 과목은 등급이 산출됩니다.</div>`;
@@ -54,19 +54,19 @@ function view3(f){
 }
 function viewCareer(f){
  const c=CAREERS[f.id];
- let h=`<h2>🎯 나의 진로 추천 — ${f.icon} ${f.name}</h2><div class="sub">대학별 대표 학과와, 학과를 졸업하면 갖게 되는 직업·면허·자격증을 정리했습니다.</div><h2 style="font-size:15px">대학별 학과</h2><div class="box"><table class="t">${c.u.map(([u,d])=>`<tr><td style="width:34%"><b>${u}</b></td><td>${d}</td></tr>`).join('')}</table></div><h2 style="font-size:15px">학과별 직업 · 자격증</h2>`;
+ let h=`<h2>🎯 나의 진로 추천 — ${f.icon} ${f.name}</h2><div class="sub">대학별 대표 학과와, 학과를 졸업하면 갖게 되는 직업·면허·자격증을 정리했습니다.</div><h2 class="s">대학별 학과</h2><div class="box"><table class="t">${c.u.map(([u,d])=>`<tr><td style="width:34%"><b>${u}</b></td><td>${d}</td></tr>`).join('')}</table></div><h2 class="s">학과별 직업 · 자격증</h2>`;
  c.d.forEach(([n,jobs,lic,prep])=>{h+=`<div class="box"><div class="hd"><b>${n}</b></div><div class="lg" style="font-size:13.5px;color:var(--ink);margin-top:6px"><b>가질 수 있는 직업</b> — ${jobs.join(' · ')}</div><div class="lg" style="font-size:13.5px;color:var(--ink)"><b>졸업 후 면허·자격</b> — ${lic.join(' · ')}</div><div class="lg" style="font-size:13.5px;color:var(--ink)"><b>고등학교 때 미리 준비하면 좋은 것</b> — ${prep.join(' · ')}</div></div>`});
  h+=`<div class="note">학과 이름, 개설 여부, 입시 방식은 해마다 달라질 수 있습니다. 대학 입학처와 어디가(adiga.kr)에서 꼭 확인하세요. 면허·자격은 대표적인 예이며, 취득 조건(교직 이수, 대학원 과정 등)은 학과마다 다릅니다.</div>`;
  return h;
 }
 function stepBar(){const n={1:1,2:2,a:3,b:3,c:3}[step];return `<div class="steps"><span class="${n===1?'on':''}">1 내 정보</span><span class="${n===2?'on':''}">2 메뉴 선택</span><span class="${n===3?'on':''}">3 추천 결과</span></div>`}
 function view1(){
- let h=`<h2>1. 나의 정보 작성</h2><div class="sub">① 나의 진로 계열을 고르고 ② 2학년에 듣는(들을) 선택과목을 골라 주세요.</div><h2 style="font-size:15px">① 나의 진로 계열</h2><div class="grid">`+FIELDS.map(f=>`<button class="fc ${cur===f.id?'on':''}" data-f="${f.id}"><span>${f.icon}</span><b>${f.name}</b></button>`).join('')+`</div>`;
+ let h=`<h2>1. 나의 정보 작성</h2><div class="sub">① 나의 진로 계열을 고르고 ② 2학년에 듣는(들을) 선택과목을 골라 주세요.</div><h2 class="s">① 나의 진로 계열</h2><div class="grid">`+FIELDS.map(f=>`<button class="fc ${cur===f.id?'on':''}" data-f="${f.id}"><span>${f.icon}</span><b>${f.name}</b></button>`).join('')+`</div>`;
  const f=FD();
- h+=`<h2 style="font-size:15px">② 나의 2학년 선택과목</h2><div class="sub">누르면 선택됩니다. 2학년 1학기와 2학기에 같은 과목이 함께 나오지만 한 과목은 한 번만 들을 수 있어요. <b>확률과 통계는 수능 필수</b>라서 2학년 1·2학기 중 한 번은 꼭 들어야 합니다. ${f?'★는 이 진로에 도움이 되는 과목입니다.':'진로 계열을 먼저 고르면 ★ 추천 표시가 나옵니다.'}</div>`;
+ h+=`<h2 class="s">② 나의 2학년 선택과목</h2><div class="legend">${Object.keys(SUBJ_COLOR).map(g=>`<span><i class="dot" style="background:${SUBJ_COLOR[g]}"></i>${g}</span>`).join('')}</div><div class="sub">누르면 선택됩니다. 2학년 1학기와 2학기에 같은 과목이 함께 나오지만 한 과목은 한 번만 들을 수 있어요. <b>확률과 통계는 수능 필수</b>라서 2학년 1·2학기 중 한 번은 꼭 들어야 합니다. ${f?'★는 이 진로에 도움이 되는 과목입니다.':'진로 계열을 먼저 고르면 ★ 추천 표시가 나옵니다.'}</div>`;
  ['s1','s2','s3'].forEach(k=>{
   const s=SLOTS[k],ch=sel[k]||[],rec=f?f[k]:[],rn=rec.map(x=>x[0]);
-  h+=`<div class="box"><div class="hd"><b>${s.t} <span class="cnt">· ${s.sem}</span></b><span class="cnt ${ch.length>s.pick?'full':''}">${s.pick*4}학점(4학점×${s.pick}) · 택${s.pick} 중 ${ch.length}개${ch.length>s.pick?' (초과!)':''}</span></div><div class="cs">`+s.c.map(n=>{const other=(k==='s2'?sel.s3:k==='s3'?sel.s2:[])||[];const dis=other.includes(n);return `<button class="c ${rn.includes(n)?'core':''} ${ch.includes(n)?'sel':''}" data-k="${k}" data-n="${n}" ${dis?'disabled style="opacity:.4;cursor:not-allowed" title="다른 학기에서 이미 선택"':''}>${n}</button>`}).join('')+`</div>`;
+  h+=`<div class="box"><div class="hd"><b>${s.t} <span class="cnt">· ${s.sem}</span></b><span class="cnt ${ch.length>s.pick?'full':''}">${s.pick*4}학점(4학점×${s.pick}) · 택${s.pick} 중 ${ch.length}개${ch.length>s.pick?' (초과!)':''}</span></div>`+Object.keys(SUBJ_GROUPS).filter(g=>s.c.some(n=>SUBJ_OF[n]===g)).map(g=>`<div class="gl"><i class="dot" style="background:${SUBJ_COLOR[g]}"></i>${g}</div><div class="cs">`+s.c.filter(n=>SUBJ_OF[n]===g).map(n=>{const other=(k==='s2'?sel.s3:k==='s3'?sel.s2:[])||[];const dis=other.includes(n);return `<button class="c ${rn.includes(n)?'core':''} ${ch.includes(n)?'sel':''}" data-k="${k}" data-n="${n}" ${dis?'disabled title="다른 학기에서 이미 선택"':''}>${dot(n)}${n}</button>`}).join('')+`</div>`).join('')+``;
   if(rec.length)h+=`<details style="margin-top:8px"><summary>이 진로의 추천 이유 보기</summary>`+rec.map(([n,l,w])=>`<div class="row"><span class="c ${l==='c'?'core':''}" style="cursor:default">${n}</span><div class="why"><span class="bd ${l}">${LV[l]}</span>${w}</div></div>`).join('')+`</details>`;
   h+=`</div>`;
  });
@@ -77,7 +77,7 @@ function view1(){
 }
 function view2(){
  const f=FD(),n=['s1','s2','s3'].reduce((a,k)=>a+(sel[k]||[]).length,0);
- const sk=['s2','s3'].some(k=>(sel[k]||[]).includes('확률과 통계'));return `<h2>2. 무엇을 추천받을까요?</h2>${sk?'':'<div class="note">⚠️ 아직 <b>확률과 통계</b>(수능 필수)를 선택하지 않았어요. 2학년 1·2학기 중 한 번은 꼭 들어야 합니다.</div>'}<div class="sum"><b>${f.icon} ${f.name}</b> · 2학년 선택과목 ${n}개 입력${n?': '+['s1','s2','s3'].flatMap(k=>sel[k]||[]).join(', '):''}</div><div class="menu"><button class="mc" data-go="a"><b>📘 3학년 선택과목 추천</b><span>3학년 1학기(생활기록부·내신에 중요)와 3학년 2학기(등급 부담이 적은 과목 위주) 선택과목을 추천합니다.</span></button><button class="mc" data-go="b"><b>🤝 학기별 공동교육과정 추천</b><span>2학년 1·2학기, 3학년 1학기마다 우선순위대로 3개씩 추천합니다. 선수과목 순서도 반영합니다.</span></button><button class="mc" data-go="c"><b>🎯 나의 진로 추천</b><span>대학별 학과, 졸업 후 직업, 준비하면 좋은 자격증을 알려 줍니다.</span></button></div><div class="nav"><button class="btn ghost" data-go="1">← 내 정보 수정</button><span></span></div>`;
+ const sk=['s2','s3'].some(k=>(sel[k]||[]).includes('확률과 통계'));return `<h2>2. 무엇을 추천받을까요?</h2>${sk?'':'<div class="note">⚠️ 아직 <b>확률과 통계</b>(수능 필수)를 선택하지 않았어요. 2학년 1·2학기 중 한 번은 꼭 들어야 합니다.</div>'}<div class="sum"><b>${f.icon} ${f.name}</b> · 2학년 선택과목 ${n}개 입력${n?': '+['s1','s2','s3'].flatMap(k=>sel[k]||[]).join(', '):''}</div><div class="menu"><button class="mc" data-go="a"><i>📘</i><div><b>3학년 선택과목 추천</b><span>3학년 1학기(생활기록부·내신에 중요)와 3학년 2학기(등급 부담이 적은 과목 위주) 선택과목을 추천합니다.</span></div></button><button class="mc" data-go="b"><i>🤝</i><div><b>학기별 공동교육과정 추천</b><span>2학년 1·2학기, 3학년 1학기마다 우선순위대로 3개씩 추천합니다. 선수과목 순서도 반영합니다.</span></div></button><button class="mc" data-go="c"><i>🎯</i><div><b>나의 진로 추천</b><span>대학별 학과, 졸업 후 직업, 준비하면 좋은 자격증을 알려 줍니다.</span></div></button></div><div class="nav"><button class="btn ghost" data-go="1">← 내 정보 수정</button><span></span></div>`;
 }
 function render(){
  let h=stepBar();
