@@ -57,8 +57,13 @@ function view3(f){
 }
 function viewCareer(f){
  const c=CAREERS[f.id];
- let h=`<h2>🎯 나의 진로 추천 — ${f.icon} ${f.name}</h2><div class="sub">대학별 학과와 졸업 후 직업·자격증이에요.</div><h2 class="s">대학별 학과</h2><div class="box"><table class="t">${c.u.map(([u,d])=>`<tr><td style="width:34%"><b>${u}</b></td><td>${d}</td></tr>`).join('')}</table></div><h2 class="s">학과별 직업 · 자격증</h2>`;
- c.d.forEach(([n,jobs,lic,prep])=>{h+=`<div class="box"><div class="hd"><b>${n}</b></div><div class="lg" style="font-size:13.5px;color:var(--ink);margin-top:6px"><b>가질 수 있는 직업</b> — ${jobs.join(' · ')}</div><div class="lg" style="font-size:13.5px;color:var(--ink)"><b>졸업 후 면허·자격</b> — ${lic.join(' · ')}</div><div class="lg" style="font-size:13.5px;color:var(--ink)"><b>고등학교 때 미리 준비하면 좋은 것</b> — ${prep.join(' · ')}</div></div>`});
+ const pal=['#3b5bdb','#e8590c','#2f9e44','#ae3ec9','#0c8599','#d6336c'];
+ const chips=(a,k)=>a.map(x=>`<span class="chip ${k}">${x}</span>`).join('');
+ let h=`<div class="chero"><span>${f.icon}</span><div><small>나의 진로 계열</small><b>${f.name}</b></div></div>`;
+ h+=`<div class="ctitle"><i style="background:#3b5bdb">🏫</i>갈 수 있는 대학·학과</div><div class="ugrid">`+c.u.map(([u,d])=>`<div class="ucard"><b>${u}</b><span>${d}</span></div>`).join('')+`</div>`;
+ h+=`<div class="ctitle"><i style="background:#e8590c">💼</i>학과별 직업 · 자격증</div>`;
+ c.d.forEach(([n,jobs,lic,prep],i)=>{const col=pal[i%pal.length];
+  h+=`<div class="dcard" style="--dc:${col}"><div class="dh">${n}</div><div class="ds"><label>💼 직업</label><div class="chips">${chips(jobs,'j')}</div></div><div class="ds"><label>📜 면허·자격</label><div class="chips">${chips(lic,'l')}</div></div><div class="ds"><label>✏️ 지금 준비하면 좋은 것</label><div class="chips">${chips(prep,'p')}</div></div></div>`});
  h+=`<div class="mini">ℹ️ 꼭 확인하세요 ${hp('학과 이름, 개설 여부, 입시 방식은 해마다 달라질 수 있어요. 대학 입학처와 어디가(adiga.kr)에서 꼭 확인하세요.<br><br>면허·자격은 대표적인 예이고, 취득 조건(교직 이수, 대학원 과정 등)은 학과마다 달라요.')}</div>`;
  return h;
 }
