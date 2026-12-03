@@ -94,9 +94,10 @@ const CHOICE={
  bio:[['고급 생명과학','고급 화학','고급 물리학','고급 지구과학'],['고급 생명과학']],
  eng:[['고급 물리학','고급 화학','고급 대수'],['고급 물리학']],
  env:[['고급 지구과학','고급 화학','고급 생명과학','고급 물리학'],['고급 지구과학']],
- it:[['인공지능 수학','컴퓨터 시스템 일반','디지털 논리 회로','이산 수학','사물 인터넷 서비스 기획','고급 대수'],['인공지능 수학','컴퓨터 시스템 일반']]
+ it:[['인공지능 수학','컴퓨터 시스템 일반','디지털 논리 회로','이산 수학','사물 인터넷 서비스 기획','고급 대수','고급 물리학'],['인공지능 수학','컴퓨터 시스템 일반']]
 };
 const subOf=n=>{const o=OFFERED.concat(OFFERED2).find(o=>nz(o.name)===nz(n));return o?o.sub:''};
+const PHYS=['물리학','역학과 에너지','전자기와 양자','물리학 실험'];
 function recommend(fid,sel,pri){
  const taken=new Set();Object.values(sel||{}).forEach(a=>a.forEach(n=>taken.add(nz(n))));
  const done=new Set(BASE);const res=[];
@@ -112,6 +113,7 @@ function recommend(fid,sel,pri){
   const first=(pri||[]).map(n=>{const x=find(n);return x?[n,'내가 먼저 듣고 싶다고 고른 과목이에요. '+x[1].replace(/^내가 먼저.*?요\. /,''),x[2]]:[n,'내가 먼저 듣고 싶다고 고른 과목이에요.']});
   let prio;
   if(HUMF.includes(fid)){const gen=base.filter(x=>!SPECIAL.test(subOf(x[0]))),spc=base.filter(x=>SPECIAL.test(subOf(x[0])));prio=first.concat(gen,EXTRA_G[fid]||[],GEN,spc)}
+  else if(fid==='it'){const pp=[['고급 물리학','물리학을 포함해 물리 2과목을 잘 들었다면 반도체·AI 하드웨어·공학 쪽으로 심화할 수 있어요.']];prio=first.concat(base.slice(0,2),pp,base.slice(2),GEN)}
   else prio=first.concat(base,GEN);
   const picks=[];const days=new Set();const deferred=[];
   for(const pass of [0,1])for(const [pi,[name,why,g]] of prio.entries()){
@@ -120,6 +122,7 @@ function recommend(fid,sel,pri){
    if(used.has(nz(name))||taken.has(nz(name)))continue;
    const vs=pool.filter(o=>nz(o.name)===nz(name));
    if(!vs.length)continue;
+   if(fid==='it'&&nz(name)===nz('고급 물리학')&&PHYS.filter(x=>dn.has(nz(x))).length<2){if(!deferred.some(d=>d.name===name))deferred.push({name,miss:[['물리 2과목']]});continue}
    const miss=pre(name,dn);
    if(miss.length){if(!deferred.some(d=>d.name===name))deferred.push({name,miss});continue}
    let v=sem==='3-1'?vs[0]:sem==='2-2'?(vs.find(o=>o.code&&o.grp==='나')||vs.find(o=>!o.code)||null):(vs.find(o=>o.grp==='나')||null);
