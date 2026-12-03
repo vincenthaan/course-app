@@ -97,14 +97,16 @@ function render(){
 function coHtml(f){
  const R=recommend(f.id,sel);
  const any=Object.values(sel).some(a=>a&&a.length);
- let h=`<h2>🤝 학기별 공동교육과정 추천</h2><a class="apply" href="https://enrollment-cne.vercel.app/" target="_blank" rel="noopener">📢 신청 기간: 12월 10일까지 · 눌러서 신청하러 가기 →</a><div class="sub">내가 고른 2학년 과목을 바탕으로 학기마다 3개씩 골랐어요 ${hp('<b>2학년 1학기</b>: 내년 1학년 대상 개설 목록('+OFFERED.length+'과목)<br><b>3학년 1학기</b>: 올해 2학년의 내년 3-1 개설 목록('+OFFERED2.length+'과목)<br><b>2학년 2학기</b>: 개설 목록이 아직 없어 두 목록을 합친 예상 추천<br><br>3학년 2학기는 보통 공동교육과정을 듣지 않아 추천하지 않아요. 우리 학교에서 여는 과목(물리학·화학·실험 등)은 공동교육과정으로 신청할 수 없어 뺐어요.<br><br>선수과목이 필요한 과목은 그 과목을 들은 <b>다음 학기</b>부터 추천해요.')}${any?'':' <b>(2학년 과목을 입력하면 더 정확해요)</b>'}</div>`;
+ let h=`<h2>🤝 학기별 공동교육과정 추천</h2><a class="apply" href="https://enrollment-cne.vercel.app/" target="_blank" rel="noopener">📢 신청 ~12/10 · 눌러서 신청하러 가기 →</a><div class="sub">학기마다 3개씩 골랐어요. <b>과목 이름을 누르면</b> 자세한 설명이 나와요 ${hp('<b>2학년 1학기</b>: 내년 1학년 대상 개설 목록('+OFFERED.length+'과목)<br><b>3학년 1학기</b>: 올해 2학년의 내년 3-1 개설 목록('+OFFERED2.length+'과목)<br><b>2학년 2학기</b>: 개설 목록이 아직 없어 두 목록을 합친 예상 추천<br><br>3학년 2학기는 보통 공동교육과정을 듣지 않아 추천하지 않아요. 우리 학교에서 여는 과목(물리학·화학·실험 등)은 공동교육과정으로 신청할 수 없어 뺐어요.<br><br>선수과목이 필요한 과목은 그 과목을 들은 <b>다음 학기</b>부터 추천해요.')}${any?'':' <b>(2학년 과목을 입력하면 더 정확해요)</b>'}</div>`;
  R.forEach((r,i)=>{
   const nm=SEMS.find(x=>x[0]===r.sem)[1];
   h+=`<div class="box co"><div class="hd"><b>${nm}</b><span class="cnt">${r.sem==='2-1'?'개설 목록 기준':r.sem==='2-2'?'예상 추천':'개설 목록 기준 (올해 2학년용)'}</span></div>`;
   if(!r.picks.length)h+=`<div class="empty">추천할 과목이 없습니다.</div>`;
   r.picks.forEach(p=>{
    const o=p.o;const nt=(o.note||'').replace(/^월~목 중 1일 수업\s*\/?\s*/,'').replace(/^월~목 중 1일 수업$/,'');
-   h+=`<div class="row"><span class="c ${p.g?'core':''}">${o.name}</span><div class="why"><span class="bd ${p.g?'c':'x'}">${p.g?'대학 자료':'참고 · 학교 판단'}</span>${p.why}<div class="lg">${o.code?o.sub+' · '+o.cr+'학점 · '+o.time+(o.grp==='다'?' (요일 고정)':''):o.grp+'군 · '+o.sub+' · '+o.cr+'학점'} ${hp('<b>'+o.name+'</b><br>'+(o.tgt?'대상: '+o.tgt+'<br>':'')+(o.code?o.code+'<br>':'')+(o.desc?o.desc:'')+(o.tgt?'<br><br>수업 요일·시간은 신청 페이지에서 확인하세요.':''))}</div>${/^[토일]/.test(o.time||'')?'<div class="lg">⚠️ 주말 수업</div>':''}${p.note?`<div class="lg">📌 ${p.note}</div>`:''}${nt?`<div class="lg">ℹ️ ${nt}</div>`:''}</div></div>`;
+   const wk=/^[토일]/.test(o.time||'');
+   const tip='<b>'+o.name+'</b><br>'+(o.code?o.code+' · ':'')+o.sub+' · '+o.cr+'학점<br>'+(o.code?'⏰ '+o.time+(o.grp==='다'?' (요일 고정)':''):o.grp+'군'+(o.tgt?' · '+o.tgt+' 대상':'')+'<br>⏰ 요일·시간은 신청 페이지에서 확인')+(o.desc?'<br><br>📖 '+o.desc:'')+(wk?'<br><br>⚠️ 주말 수업이에요. 기숙사·귀가 일정을 확인하세요.':'')+'<br><br>'+(p.g?'✅ 대학 권장과목 자료 근거':'💡 학교 판단 추천')+(p.note?'<br>'+p.note:'')+(nt?'<br>ℹ️ '+nt:'');
+   h+=`<div class="row"><button type="button" class="q nm ${p.g?'core':''}" data-tip="${tip.replace(/"/g,'&quot;')}">${o.name}<u>?</u></button><div class="why">${p.why}${wk?' <span class="bd r">주말 수업</span>':''}</div></div>`;
   });
   if(r.later.length)h+=`<div class="lg">⏳ 선수과목 때문에 미룬 과목 ${hp(r.later.map(d=>`<b>${d.name}</b>(${d.miss.map(g=>g.join(' 또는 ')).join(', ')} 이수 후)`).join('<br>'))}</div>`;
   h+=`</div>`;

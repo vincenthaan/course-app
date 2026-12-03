@@ -99,7 +99,7 @@ function recommend(fid,sel){
    if(!v){const wk=vs.filter(o=>!/^[토일]/.test(o.time||''));if(pass===0&&!wk.length&&pi>=3)continue;const cand=(wk.length?wk:vs).concat(vs.filter(o=>!wk.includes(o)));v=cand.find(o=>!o.time||!days.has(o.time[0]))||null}
    if(!v)continue;
    if(v.grp==='다'&&v.time)days.add(v.time[0]);
-   picks.push({o:v,why,g,note:PRE[name]?'🔗 선수과목 '+PRE[name].map(x=>x.join(' 또는 ')).join(', ')+' 이수 후':(sem==='2-1'?'1학년 교과만으로 수강 가능':'')});
+   picks.push({o:v,why,g,note:PRE[name]?'🔗 선수과목 '+PRE[name].map(x=>x.join(' 또는 ')).join(', ')+' 이수 후':''});
   }
   picks.forEach(p=>used.add(nz(p.o.name)));
   // 아직 추천하지 않은 상위 과목 중 선수과목 때문에 미룬 것
