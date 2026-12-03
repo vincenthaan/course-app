@@ -64,7 +64,7 @@ function viewCareer(f){
  const pal=['#3b5bdb','#e8590c','#2f9e44','#ae3ec9','#0c8599','#d6336c'];
  const chips=(a,k)=>a.map(x=>`<span class="chip ${k}">${x}</span>`).join('');
  let h=`<div class="chero"><span>${f.icon}</span><div><small>나의 진로 계열</small><b>${f.name}</b></div></div>`;
- h+=`<div class="ctitle"><i style="background:#3b5bdb">🏫</i>갈 수 있는 대학·학과</div><div class="ugrid">`+c.u.map(([u,d])=>`<div class="ucard"><b>${u}</b><span>${d}</span></div>`).join('')+`</div>`;
+ h+=`<div class="ctitle"><i style="background:#3b5bdb">🏫</i>갈 수 있는 대학·학과</div><div class="ugrid">`+c.u.filter(([u])=>!/서울대|연세|고려대|성균관|한양|KAIST|한국예술종합/.test(u)).map(([u,d])=>`<div class="ucard"><b>${u}</b><span>${d}</span></div>`).join('')+`</div>`;
  h+=`<div class="ctitle"><i style="background:#e8590c">💼</i>학과별 직업 · 자격증</div>`;
  c.d.forEach(([n,jobs,lic,prep],i)=>{const col=pal[i%pal.length];
   h+=`<div class="dcard" style="--dc:${col}"><div class="dh">${n}</div><div class="ds"><label>💼 직업</label><div class="chips">${chips(jobs,'j')}</div></div><div class="ds"><label>📜 면허·자격</label><div class="chips">${chips(lic,'l')}</div></div><div class="ds"><label>✏️ 지금 준비하면 좋은 것</label><div class="chips">${chips(prep,'p')}</div></div></div>`});
