@@ -1,10 +1,11 @@
 const $=s=>document.querySelector(s);
-let cur=null, sel={}, step=1;
+let cur=null, sel={}, step=1, pri={};
 const KEY='oy2';
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');cur=s.cur||null;sel=s.sel||{};step=s.step||1;if(step!==1&&!cur)step=1}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({cur,sel,step}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');cur=s.cur||null;sel=s.sel||{};step=s.step||1;pri=s.pri||{};if(step!==1&&!cur)step=1}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({cur,sel,step,pri}))}catch(e){}}
 const hp=x=>`<button type="button" class="q" data-tip="${x.replace(/"/g,'&quot;')}" aria-label="설명 보기">?</button>`;
 const pick=(s,n)=>`<span class="pick ${n===undefined?'':n===s.pick?'ok':n>s.pick?'over':''}"><b>${s.pick}개</b> 선택${n===undefined?'':` <em>${n}/${s.pick}</em>`}</span>`;
+const getPri=f=>pri[f.id]!==undefined?pri[f.id]:(CHOICE[f.id]?CHOICE[f.id][1]:[]);
 const FD=()=>FIELDS.find(x=>x.id===cur);
 const NOGRADE=new Set(['여행지리','역사로 탐구하는 현대 세계','사회문제 탐구','금융과 경제생활','윤리문제 탐구','기후변화와 지속가능한 세계','과학의 역사와 문화','기후변화와 환경생태','융합과학 탐구'].map(nz));
 const evBadge=n=>NOGRADE.has(nz(n))?'<span class="bd r">융합선택 · 등급 미산출</span>':KIND_OF[n]==='융합'?'<span class="bd r">융합선택 · 절대평가(학교 안내)</span>':'<span class="bd x">'+(KIND_OF[n]||'진로')+'선택 · 등급 산출</span>';
@@ -97,12 +98,14 @@ function render(){
  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{cur=b.dataset.f;save();render()});
  document.querySelectorAll('.c[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,n=b.dataset.n;sel[k]=sel[k]||[];const i=sel[k].indexOf(n);i>=0?sel[k].splice(i,1):sel[k].push(n);save();const y=scrollY;render();scrollTo(0,y)});
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{step=b.dataset.go==='1'?1:b.dataset.go==='2'?2:b.dataset.go;save();render();scrollTo(0,0)});
+ document.querySelectorAll('[data-pri]').forEach(b=>b.onclick=()=>{const f=FD(),n=b.dataset.pri,P=getPri(f).slice(),i=P.indexOf(n);i>=0?P.splice(i,1):P.push(n);pri[f.id]=P;save();const y=scrollY;render();scrollTo(0,y)});
  const nx=$('#nx');if(nx)nx.onclick=()=>{step=2;save();render();scrollTo(0,0)};
 }
 function coHtml(f){
- const R=recommend(f.id,sel);
+ const R=recommend(f.id,sel,getPri(f));
  const any=Object.values(sel).some(a=>a&&a.length);
  let h=`<h2>🤝 학기별 공동교육과정 추천</h2><a class="apply" href="https://enrollment-cne.vercel.app/" target="_blank" rel="noopener">📢 신청 ~12/10 · 눌러서 신청하러 가기 →</a><div class="sub">학기마다 3개씩 골랐어요. <b>과목 이름을 누르면</b> 자세한 설명이 나와요 ${hp('<b>2학년 1학기</b>: 내년 1학년 대상 개설 목록('+OFFERED.length+'과목)<br><b>3학년 1학기</b>: 올해 2학년의 내년 3-1 개설 목록('+OFFERED2.length+'과목)<br><b>2학년 2학기</b>: 개설 목록이 아직 없어 두 목록을 합친 예상 추천<br><br>3학년 2학기는 보통 공동교육과정을 듣지 않아 추천하지 않아요. 우리 학교에서 여는 과목(물리학·화학·실험 등)은 공동교육과정으로 신청할 수 없어 뺐어요.<br><br>선수과목이 필요한 과목은 그 과목을 들은 <b>다음 학기</b>부터 추천해요.')}${any?'':' <b>(2학년 과목을 입력하면 더 정확해요)</b>'}</div>`;
+ if(CHOICE[f.id]){const P=getPri(f),isIT=f.id==='it';h+=`<div class="box pri"><div class="hd"><b class="tt">${isIT?'💻 먼저 듣고 싶은 과목':'🔬 먼저 듣고 싶은 과목'}<small>눌러서 고른 순서대로 먼저 추천해요</small></b></div><div class="pcs">`+CHOICE[f.id][0].map(n=>{const i=P.indexOf(n);return `<button type="button" class="pc ${i>=0?'on':''}" data-pri="${n}">${i>=0?`<em>${i+1}</em>`:''}${n}</button>`}).join('')+`</div>${isIT?'<div class="lg">🤖 AI 중점학교 · 컴퓨터·정보·인공지능 과목을 먼저 추천해요</div>':'<div class="lg">심화 과목은 기초 과목(예: 화학)을 먼저 들어야 해서 학기가 맞을 때 추천돼요 '+hp('고급 화학은 화학을 이수한 뒤에 들을 수 있어요. 2학년 선택과목에서 화학을 고르지 않았다면 아래 "미룬 과목"에 나옵니다.')+'</div>'}</div>`}
  R.forEach((r,i)=>{
   const nm=SEMS.find(x=>x[0]===r.sem)[1];
   h+=`<div class="box co"><div class="hd"><b>${nm}</b><span class="cnt">${r.sem==='2-1'?'개설 목록 기준':r.sem==='2-2'?'예상 추천':'개설 목록 기준 (올해 2학년용)'}</span></div>`;
