@@ -1,0 +1,7 @@
+{
+  "name": "onyang-course-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "온양고 1학년 선택과목·공동교육과정 추천 앱",
+  "scripts": { "build": "node build.js" }
+}
