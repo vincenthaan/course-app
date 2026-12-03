@@ -87,14 +87,9 @@ const EXTRA_G={
  psy:[['논술','논리적으로 쓰고 표현하는 능력을 기릅니다.'],['주제 탐구 독서','깊이 읽고 생각하는 힘을 기릅니다.'],['사회 탐구 방법','사람과 사회를 조사하는 방법을 배웁니다.'],['영어 발표와 토론','영어 표현력을 기릅니다.']]
 };
 // 먼저 듣고 싶은 과목을 직접 고르는 계열 [선택지], 기본값
-const CHOICE={
- med:[['고급 생명과학','고급 화학'],['고급 생명과학']],nurse:[['고급 생명과학','고급 화학'],['고급 생명과학']],
- physearth:[['고급 물리학','고급 지구과학','고급 화학','고급 생명과학'],['고급 물리학']],
- chem:[['고급 화학','고급 물리학','고급 생명과학','고급 지구과학'],['고급 화학']],
- bio:[['고급 생명과학','고급 화학','고급 물리학','고급 지구과학'],['고급 생명과학']],
- eng:[['고급 물리학','고급 화학','고급 대수'],['고급 물리학']],
- env:[['고급 지구과학','고급 화학','고급 생명과학','고급 물리학'],['고급 지구과학']],
- it:[['인공지능 수학','컴퓨터 시스템 일반','디지털 논리 회로','이산 수학','사물 인터넷 서비스 기획','고급 대수','고급 물리학'],['인공지능 수학','컴퓨터 시스템 일반']]
+const AUTO={
+ med:['고급 생명과학','고급 화학'],nurse:['고급 생명과학','고급 화학'],physearth:['고급 물리학','고급 지구과학'],
+ chem:['고급 화학','고급 물리학'],bio:['고급 생명과학','고급 화학'],eng:['고급 물리학','고급 화학','고급 대수'],env:['고급 지구과학','고급 화학']
 };
 const subOf=n=>{const o=OFFERED.concat(OFFERED2).find(o=>nz(o.name)===nz(n));return o?o.sub:''};
 const PHYS=['물리학','역학과 에너지','전자기와 양자','물리학 실험'];
@@ -110,11 +105,11 @@ function recommend(fid,sel,pri){
   const avail=OFFERED.filter(o=>true);
   const pool=sem==='3-1'?OFFERED2:sem==='2-2'?OFFERED22:OFFERED;const base=(sem==='3-1'?(EXTRA3[fid]||[]):[]).concat(PRIO[fid]||[]);
   const find=n=>base.find(x=>nz(x[0])===nz(n));
-  const first=(pri||[]).map(n=>{const x=find(n);return x?[n,'내가 먼저 듣고 싶다고 고른 과목이에요. '+x[1].replace(/^내가 먼저.*?요\. /,''),x[2]]:[n,'내가 먼저 듣고 싶다고 고른 과목이에요.']});
+  const first=(AUTO[fid]||[]).map(n=>{const x=find(n);return x?[n,x[1],x[2]]:[n,'앞 학기에 들은 기초 과목을 이어서 심화할 수 있어요.']});
   let prio;
-  if(HUMF.includes(fid)){const gen=base.filter(x=>!SPECIAL.test(subOf(x[0]))),spc=base.filter(x=>SPECIAL.test(subOf(x[0])));prio=first.concat(gen,EXTRA_G[fid]||[],GEN,spc)}
-  else if(fid==='it'){const pp=[['고급 물리학','물리학을 포함해 물리 2과목을 잘 들었다면 반도체·AI 하드웨어·공학 쪽으로 심화할 수 있어요.']];prio=first.concat(base.slice(0,2),pp,base.slice(2),GEN)}
-  else prio=first.concat(base,GEN);
+  if(HUMF.includes(fid)){const gen=base.filter(x=>!SPECIAL.test(subOf(x[0]))),spc=base.filter(x=>SPECIAL.test(subOf(x[0])));prio=first.concat(gen,EXTRA_G[fid]||[],spc)}
+  else if(fid==='it'){const pp=[['고급 물리학','물리학을 포함해 물리 2과목을 잘 들었다면 반도체·AI 하드웨어·공학 쪽으로 심화할 수 있어요.']];prio=first.concat(base.slice(0,2),pp,base.slice(2))}
+  else prio=first.concat(base);
   const picks=[];const days=new Set();const deferred=[];
   for(const pass of [0,1])for(const [pi,[name,why,g]] of prio.entries()){
    if(picks.length>=3)break;
