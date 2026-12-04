@@ -90,8 +90,7 @@ function view2(){
  const f=FD(),n=['s1','s2','s3'].reduce((a,k)=>a+(sel[k]||[]).length,0);
  const sk=['s2','s3'].some(k=>(sel[k]||[]).includes('확률과 통계'));return `<h2>2. 무엇을 추천받을까요?</h2>${sk?'':'<div class="note">⚠️ <b>확률과 통계</b>(수능 필수)를 아직 선택하지 않았어요.</div>'}<div class="sum"><b>${f.icon} ${f.name}</b> · 2학년 선택과목 ${n}개${n?' · '+['s1','s2','s3'].flatMap(k=>sel[k]||[]).join(', '):''}</div><div class="menu"><button class="mc" data-go="a"><i>📘</i><div><b>3학년 선택과목 추천</b><span>3학년 1·2학기에 들을 선택과목</span></div></button><button class="mc" data-go="b"><i>🤝</i><div><b>학기별 공동교육과정 추천</b><span>2-1 · 2-2 · 3-1 학기마다 3개씩</span></div></button><button class="mc" data-go="c"><i>🎯</i><div><b>나의 진로 추천</b><span>대학별 학과 · 직업 · 자격증</span></div></button></div><div class="nav"><button class="btn ghost" data-go="1">← 내 정보 수정</button><span></span></div>`;
 }
-function viewHome(){return `<div class="home"><div class="hq">아래 순서대로 진행해요</div>
- <button type="button" class="hc h1" data-go="road"><i>1</i><div><b>2026 온양고 1학년<br>진로 로드맵</b><span>내 진로에 맞는 3학년 선택과목 · 공동교육과정 추천 · 학과와 직업을 확인해요</span></div><em>›</em></button>
+function viewHome(){return `<div class="home"><button type="button" class="hc h1" data-go="road"><i>1</i><div><b>3학년 선택과목 및 학기별 공동교육과정 추천,<br>나의 진로 알아보기</b></div><em>›</em></button>
  <a class="hc h2" href="https://enrollment-cne.vercel.app/" target="_blank" rel="noopener"><i>2</i><div><b>공동교육과정 수강신청</b><span>신청 기간 ~12월 10일까지</span></div><em>›</em></a>
  <div class="hn">📌 <b>수강신청 전에 먼저 ① 진로 로드맵</b>에서 내게 맞는 추천 교과를 확인한 뒤 신청하세요. ${hp('진로 로드맵에서 <b>학기별 공동교육과정 추천</b>을 보면 2학년 1·2학기, 3학년 1학기에 들을 만한 과목과 선수과목 순서를 알 수 있어요.<br><br>공동교육과정은 듣고 싶은 학생만 신청하는 과목이에요. 고민될 때는 담임·진로진학부 선생님과 상담하세요.')}</div></div>`}
 function render(){

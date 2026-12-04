@@ -140,9 +140,13 @@ button.c{display:flex;align-items:center;gap:6px;text-align:left}
 body.home-on .apply{display:none}
 .steps .hm{flex:none;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px;font-size:16px;cursor:pointer}
 button.c{flex-wrap:wrap}.c small{flex-basis:100%}
+.hero{background:none!important;color:var(--ink)!important;border-radius:0!important;box-shadow:none!important;margin:0 0 10px!important;padding:calc(18px + env(safe-area-inset-top)) 2px 4px!important}
+.hero h1{font-size:min(26px,6.4vw)!important;white-space:nowrap;margin:0!important;letter-spacing:-.035em!important;color:var(--ink)}
+body:not(.home-on) .hero{padding-top:calc(12px + env(safe-area-inset-top))!important}
+body:not(.home-on) .hero h1{font-size:min(21px,5.4vw)!important}
+.steps{grid-template-columns:auto 1fr 1fr 1fr!important}
 </style></head><body><div class="w">
-<div class="hero"><h1>🗺️ 2026 온양고 1학년<br>진로 로드맵</h1>
-<div class="sub">내 진로를 고르면 2·3학년 선택과목부터 공동교육과정, 학과·자격증까지 나의 길을 한눈에 그려 줘요.</div></div>
+<div class="hero"><h1>🗺️ 2026 온양고 1학년 진로 로드맵</h1></div>
 <a class="apply" href="https://enrollment-cne.vercel.app/" target="_blank" rel="noopener">📢 공동교육과정 수강 신청: <b>12월 10일까지</b> · 여기를 누르면 신청 페이지로 바로 이동합니다 →</a>
 <div id="app"></div>
 <div class="note foot">※ 추천은 참고용이에요. 고민될 때는 담임·진로진학부 선생님과 상담하세요. <button type="button" class="q" data-tip="대학·전형별 요구 과목은 다를 수 있어요. 진학하려는 대학의 전공 연계 선택과목 안내와 담임·진로진학부 선생님 상담으로 꼭 확인하세요.<br><br>공동교육과정은 매년 개설 과목이 달라서, 신청 전에 교육과정부에서 개설 여부를 확인하세요.">?</button>
