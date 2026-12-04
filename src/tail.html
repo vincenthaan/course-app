@@ -1,18 +1,22 @@
 const $=s=>document.querySelector(s);
-let cur=null, sel={}, step=0, pri={};
+let cur=null, sel={}, step=0, pri={}, dept=[], me={};
 const KEY='oy2';
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');cur=s.cur||null;sel=s.sel||{};step=0;pri=s.pri||{}}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({cur,sel,step,pri}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');cur=s.cur||null;sel=s.sel||{};step=0;pri=s.pri||{};dept=s.dept||[];me=s.me||{}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({cur,sel,step,pri,dept,me}))}catch(e){}}
 const hp=x=>`<button type="button" class="q" data-tip="${x.replace(/"/g,'&quot;')}" aria-label="설명 보기">?</button>`;
 const pick=(s,n)=>`<span class="pick ${n===undefined?'':n===s.pick?'ok':n>s.pick?'over':''}"><b>${s.pick}개</b> 선택${n===undefined?'':` <em>${n}/${s.pick}</em>`}</span>`;
 const info=n=>{const d=DESC[nz(n)];if(!d)return '';return `<b>${n}</b> <span class="kd">${d.c}</span><br>${d.i}<br><br>📊 ${d.g?'등급(석차등급) 산출':'등급 없이 성취도(A~E)만 기록'}${d.d?'<br>🎓 관련 학과: '+d.d:''}${d.j?'<br>💼 관련 직업: '+d.j:''}`};
 const ci=n=>{const x=info(n);return x?`<span class="q ci" role="button" tabindex="0" data-tip="${x.replace(/"/g,'&quot;')}">?</span>`:''};
+const deptKeys=()=>dept.flatMap(x=>x.split(/[·\/]/)).map(x=>x.replace(/\(.*?\)/g,'').replace(/(학과|학부|전공)$/,'').trim()).filter(x=>x.length>=2);
+const deptMatch=n=>{const d=DESC[nz(n)];if(!d||!d.f)return '';const k=deptKeys().find(k=>d.f.includes(k));return k?dept.find(x=>x.includes(k))||k:''};
+const strongOf=n=>(me.strong||[]).includes(SUBJ_OF[n]);
+const boostNames=()=>[...new Set(OFFERED.concat(OFFERED2).map(o=>o.name).filter(n=>deptMatch(n)))];
 const need=()=>['s1','s2','s3'].map(k=>SLOTS[k].pick-(sel[k]||[]).length);
 const okAll=()=>need().every(x=>x===0);
 const FD=()=>FIELDS.find(x=>x.id===cur);
 const evBadge=n=>NOGRADE.has(nz(n))?'<span class="bd r">융합선택 · 등급 미산출</span>':KIND_OF[n]==='융합'?'<span class="bd r">융합선택 · 절대평가(학교 안내)</span>':'<span class="bd x">'+(KIND_OF[n]||'진로')+'선택 · 등급 산출</span>';
-const LV={c:'핵심 · 대학 자료',r:'권장 · 대학 자료',x:'참고 · 학교 판단'};
-const ORD={c:0,r:1,x:2};
+const LV={c:'핵심 · 대학 자료',d:'내 관심 학과 연결',r:'권장 · 대학 자료',x:'참고 · 학교 판단'};
+const ORD={c:0,d:0.5,r:1,x:2};
 const SOFT={'한국지리 탐구':'세계시민과 지리','여행지리':'세계시민과 지리','역사로 탐구하는 현대 세계':'세계사','동아시아 역사 기행':'세계사','사회문제 탐구':'사회와 문화','윤리와 사상':'현대사회와 윤리','인문학과 윤리':'현대사회와 윤리','도시의 미래 탐구':'세계시민과 지리'};
 function takenSet(){const s=new Set();['s1','s2','s3'].forEach(k=>(sel[k]||[]).forEach(n=>s.add(nz(n))));return s}
 function doneSet(){const d=new Set(BASE);[...FIXED['2-1'],...FIXED['2-2']].forEach(n=>d.add(nz(n)));return new Set([...d,...takenSet()])}
@@ -20,14 +24,16 @@ const missing=(n,d)=>(PRE[n]||[]).filter(g=>!g.some(x=>d.has(nz(x))));
 function careerMap(f){const m={};['s2','s3','s4','s5'].forEach(k=>(f[k]||[]).forEach(([n,l,w])=>{if(!m[n]||ORD[l]<ORD[m[n][0]])m[n]=[l,w]}));return m}
 function rec3(f){
  const d=doneSet(),tk=takenSet(),cm=careerMap(f);
+ SLOTS.s4.c.concat(SLOTS.s5.c).forEach(n=>{const x=deptMatch(n);if(!x)return;const w='관심 학과('+x+')와 연결되는 과목이에요. 관련 학과: '+DESC[nz(n)].d;if(!cm[n]||cm[n][0]==='x')cm[n]=['d',w]});
+ const pS=n=>(deptMatch(n)?-4:0)+(strongOf(n)?-2:0)+(me.grade==='worry'&&NOGRADE.has(nz(n))?-1:0);
  const free=n=>!tk.has(nz(n));
- const cand=SLOTS.s4.c.filter(n=>cm[n]&&free(n)).sort((a,b)=>ORD[cm[a][0]]-ORD[cm[b][0]]);
+ const cand=SLOTS.s4.c.filter(n=>cm[n]&&free(n)).sort((a,b)=>ORD[cm[a][0]]-ORD[cm[b][0]]||pS(a)-pS(b));
  const ok=cand.filter(n=>!missing(n,d).length),blocked=cand.filter(n=>missing(n,d).length).map(n=>({n,m:missing(n,d)}));
  const p1=ok.slice(0,SLOTS.s4.pick);
  const extra=SLOTS.s4.c.filter(n=>!p1.includes(n)&&free(n)&&!missing(n,d).length);
  const d2=new Set(d);p1.forEach(n=>d2.add(nz(n)));
  const tier=n=>{const f2=KIND_OF[n]==='융합',rel=!!cm[n];return f2&&rel?0:f2?1:rel?2:3};
- const pool=SLOTS.s5.c.filter(n=>!p1.includes(n)&&free(n)&&!missing(n,d2).length).map((n,i)=>({n,i,t:tier(n),cf:NOGRADE.has(nz(n))?0:1})).sort((a,b)=>a.t-b.t||a.cf-b.cf||(cm[a.n]&&cm[b.n]?ORD[cm[a.n][0]]-ORD[cm[b.n][0]]:0)||a.i-b.i);
+ const pool=SLOTS.s5.c.filter(n=>!p1.includes(n)&&free(n)&&!missing(n,d2).length).map((n,i)=>({n,i,t:tier(n),cf:NOGRADE.has(nz(n))?0:1})).sort((a,b)=>a.t-b.t||a.cf-b.cf||(cm[a.n]&&cm[b.n]?ORD[cm[a.n][0]]-ORD[cm[b.n][0]]:0)||pS(a.n)-pS(b.n)||a.i-b.i);
  const p2=pool.slice(0,SLOTS.s5.pick).map(x=>x.n);
  const blocked2=SLOTS.s5.c.filter(n=>!p1.includes(n)&&free(n)&&missing(n,d2).length).map(n=>({n,m:missing(n,d2)}));
  const lang=['s1','s3'].flatMap(k=>sel[k]||[]).map(nz);
@@ -39,11 +45,36 @@ function rec3(f){
  return{cm,p1,extra,blocked,p2,blocked2,p3,w3,d};
 }
 function hier(n,d){const p=PRE[n];let s='';if(p&&p.length)s+=`<div class="lg">🔗 선수과목 ${p.map(g=>g.join(' 또는 ')).join(', ')} ✓</div>`;else if(SOFT[n]&&!d.has(nz(SOFT[n])))s+=`<div class="lg">🔗 권장 선수과목: ${SOFT[n]} (미입력)</div>`;return s}
-function row3(n,cm,fallback,d){const r=cm[n];const why=r?`<span class="bd ${r[0]}">${LV[r[0]]}</span>${r[1]}`:fallback;const tp=info(n);const nmEl=tp?`<button type="button" class="q nm ${r&&r[0]==='c'?'core':''}" data-tip="${tp.replace(/"/g,'&quot;')}">${dot(n)}${n}<u>?</u></button>`:`<span class="c ${r&&r[0]==='c'?'core':''}">${dot(n)}${n}</span>`;return `<div class="row">${nmEl}<div class="why">${evBadge(n)}${why}${hier(n,d)}</div></div>`}
+function row3(n,cm,fallback,d){const r=cm[n];const why=r?`<span class="bd ${r[0]}">${LV[r[0]]}</span>${r[1]}`:fallback;const tp=info(n);const nmEl=tp?`<button type="button" class="q nm ${r&&r[0]==='c'?'core':''}" data-tip="${tp.replace(/"/g,'&quot;')}">${dot(n)}${n}<u>?</u></button>`:`<span class="c ${r&&r[0]==='c'?'core':''}">${dot(n)}${n}</span>`;return `<div class="row">${nmEl}<div class="why">${evBadge(n)}${why}${strongOf(n)?'<div class="lg">💪 내가 자신 있는 '+SUBJ_OF[n]+' 교과예요</div>':''}${hier(n,d)}</div></div>`}
+function viewCard(f){
+ const R=rec3(f),C=recommend(f.id,sel,boostNames());
+ const gl={worry:'내신 걱정',mid:'내신 보통',good:'내신 자신'},sl={sure:'진로 확실',unsure:'진로 고민 중'};
+ const chips=a=>a.map(x=>`<span class="chip j">${x}</span>`).join('');
+ const why=n=>{const r=R.cm[n];return r?r[1].replace(/\s*관련 학과:.*$/,'').split(/(?<=[.다요])\s/)[0].slice(0,60):''};
+ const li=n=>`<li><b>${n}</b>${why(n)?'<small>'+why(n)+'</small>':''}</li>`;
+ const todo=[];
+ todo.push('공동교육과정 수강신청은 <b>12월 10일까지</b> — 아래 추천을 참고해 신청');
+ if(!['s2','s3'].some(k=>(sel[k]||[]).includes('확률과 통계')))todo.push('<b>확률과 통계</b>(수능 필수) 선택 여부 확인');
+ if(R.blocked.length)todo.push('선수과목이 필요한 과목: '+R.blocked.map(b=>b.n).join(', ')+' — 순서 확인');
+ if(me.sure==='unsure'||!dept.length)todo.push('관심 학과가 정해지면 다시 들어와 추천을 비교해 보기');
+ todo.push('이 카드를 들고 <b>담임·진로진학부 선생님과 상담</b>하기');
+ return `<div class="rcard" id="rcard"><div class="rh"><span>${f.icon}</span><div><small>2026 온양고 1학년 · 나의 진로 로드맵</small><b>${f.name}</b></div></div>
+ <div class="rs"><label>🎓 관심 학과</label><div class="chips">${dept.length?chips(dept):'<span class="mut">아직 선택 안 함</span>'}</div>${(me.grade||me.sure||(me.strong||[]).length)?`<div class="chips" style="margin-top:6px">${(me.strong||[]).map(x=>`<span class="chip l">💪 ${x}</span>`).join('')}${me.grade?`<span class="chip p">${gl[me.grade]}</span>`:''}${me.sure?`<span class="chip p">${sl[me.sure]}</span>`:''}</div>`:''}</div>
+ ${mine(R)}
+ <div class="rs"><label>📗 2학년 선택과목</label><div class="chips">${['s1','s2','s3'].flatMap(k=>sel[k]||[]).map(x=>`<span class="chip j">${x}</span>`).join('')}</div></div>
+ <div class="rs"><label>📘 3학년 1학기</label><ul class="rl">${R.p1.map(li).join('')||'<li class="mut">상담 후 결정</li>'}</ul></div>
+ <div class="rs"><label>📘 3학년 2학기</label><ul class="rl">${R.p2.concat([R.p3]).map(li).join('')}</ul></div>
+ <div class="rs"><label>🤝 공동교육과정 (희망 시)</label>${C.map(r=>`<div class="rr"><span class="rsm">${SEMS.find(x=>x[0]===r.sem)[1]}</span><span>${r.picks.map(p=>p.o.name).join(' · ')||'<span class="mut">추천 없음</span>'}</span></div>`).join('')}</div>
+ <div class="rs"><label>✅ 다음에 할 일</label><ul class="rl td">${todo.map(x=>'<li>'+x+'</li>').join('')}</ul></div>
+ <div class="rf">이 카드는 참고 자료예요. 최종 선택은 상담 후 결정하세요.</div></div>
+ <button type="button" class="btn" id="pr" style="width:100%;margin-top:12px">🖨️ 인쇄 · PDF로 저장</button>`}
+
+function mine(R){const b=[];if(dept.length){const m=R.p1.concat(R.p2).filter(n=>deptMatch(n));b.push(m.length?`관심 학과(<b>${dept.join(', ')}</b>)와 연결되는 <b>${m.join(', ')}</b>을(를) 우선 골랐어요.`:`관심 학과(<b>${dept.join(', ')}</b>)와 바로 이어지는 3학년 과목은 많지 않아요. 선생님과 상담해 보세요.`)}const st=R.p1.concat(R.p2).filter(strongOf);if(st.length)b.push(`자신 있는 교과의 <b>${st.join(', ')}</b>이(가) 포함돼 있어요.`);if(me.grade==='worry'){const ng=R.p2.filter(n=>NOGRADE.has(nz(n)));b.push(ng.length?`내신이 걱정돼서 3학년 2학기는 등급 부담이 없는 <b>${ng.join(', ')}</b>을(를) 먼저 골랐어요.`:'내신이 걱정돼서 3학년 2학기는 부담이 적은 과목을 먼저 살폈어요.')}if(me.sure==='unsure')b.push('진로가 아직 고민이라면 관심 학과를 바꿔 가며 추천이 어떻게 달라지는지 비교해 보세요.');return b.length?`<div class="mine"><b>💬 나에게 하는 말</b><ul>${b.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`:''}
 function view3(f){
  const R=rec3(f),s4=SLOTS.s4,s5=SLOTS.s5;
  const lst=a=>a.map(b=>`<b>${b.n}</b>(${b.m.map(g=>g.join(' 또는 ')).join(', ')} 필요)`).join('<br>');
  let h=`<h2>📘 3학년 선택과목 추천</h2><div class="mini">📌 등급 표시 안내 ${hp('과목 이름 옆 <b>?</b>를 누르면 그 과목이 <b>등급(석차등급)이 나오는지</b>, 성취도(A~E)만 기록되는지 알 수 있어요.<br><br>도교육청 「2022 개정 교육과정 과목개설 안내서」 기준으로, 사회·과학 융합선택 9과목과 일부 교양·예체능 과목은 등급 없이 성취도만 기록돼요. 3학년 2학기 추천에서는 이런 과목을 먼저 골랐어요.<br><br>실제 학교 평가 방식은 교무부 안내를 꼭 확인하세요.')}</div>`;
+ h+=mine(R);
  h+=`<div class="box"><div class="hd"><b class="tt">3학년 1학기<small>${s4.t}</small></b><span class="pick"><b>${s4.pick}개</b> 선택${R.p1.length<s4.pick?` <em>추천 ${R.p1.length}</em>`:''}</span></div><div class="lg">📝 생기부·내신에 반영 ${hp('3학년 1학기는 생활기록부와 대입 내신에 반영되는 학기라서, 내 진로와 가장 가까운 과목 위주로 골랐어요.')}</div>`;
  h+=R.p1.map(n=>row3(n,R.cm,'',R.d)).join('')||'<div class="empty">추천할 과목이 없어요. 상담 후 흥미에 맞게 고르세요.</div>';
  const left=s4.pick-R.p1.length;
@@ -70,11 +101,15 @@ function viewCareer(f){
  h+=`<div class="mini">ℹ️ 꼭 확인하세요 ${hp('학과 이름, 개설 여부, 입시 방식은 해마다 달라질 수 있어요. 대학 입학처와 어디가(adiga.kr)에서 꼭 확인하세요.<br><br>면허·자격은 대표적인 예이고, 취득 조건(교직 이수, 대학원 과정 등)은 학과마다 달라요.')}</div>`;
  return h;
 }
-function stepBar(){if(step===0)return '';const n={1:1,2:2,a:3,b:3,c:3}[step];return `<div class="steps"><button type="button" class="hm" data-go="0">🏠</button><span class="${n===1?'on':''}">1 내 정보</span><span class="${n===2?'on':''}">2 메뉴 선택</span><span class="${n===3?'on':''}">3 추천 결과</span></div>`}
+function stepBar(){if(step===0)return '';const n={1:1,2:2,a:3,b:3,c:3,d:3}[step];return `<div class="steps"><button type="button" class="hm" data-go="0">🏠</button><span class="${n===1?'on':''}">1 내 정보</span><span class="${n===2?'on':''}">2 메뉴 선택</span><span class="${n===3?'on':''}">3 추천 결과</span></div>`}
 function view1(){
  let h=`<h2 class="sec">1. 나의 정보 작성</h2><div class="sub">진로 계열과 2학년 선택과목을 골라 주세요.</div><h3 class="step"><i>1</i>나의 진로 계열</h3><div class="grid">`+FIELDS.map(f=>`<button class="fc ${cur===f.id?'on':''}" data-f="${f.id}"><span>${f.icon}</span><b>${f.name}</b></button>`).join('')+`</div>`;
  const f=FD();
- h+=`<h3 class="step"><i>2</i>나의 2학년 선택과목</h3><div class="legend">${Object.keys(SUBJ_COLOR).map(g=>`<span><i class="dot" style="background:${SUBJ_COLOR[g]}"></i>${g}</span>`).join('')}</div><div class="mini">★ 내 진로 추천 · 📌 <b>확률과 통계는 수능 필수</b> ${hp('2학년 1학기와 2학기에 같은 과목이 함께 나오지만 한 과목은 한 번만 들을 수 있어요. 다른 학기에서 이미 고른 과목은 흐리게 표시돼요.<br><br>★는 선택한 진로에 도움이 되는 과목이에요. 아래 <b>추천 이유</b>에서 이유를 볼 수 있어요.<br><br>확률과 통계는 수능 필수라서 2학년 1·2학기 중 한 번은 꼭 들어야 해요.')}</div>`;
+ if(f){const dn=(CAREERS[f.id]||{d:[]}).d.map(x=>x[0]);
+  h+=`<h3 class="step"><i>2</i>관심 학과 <small class="opt">선택 · 최대 3개</small></h3><div class="pcs">`+dn.map(n=>`<button type="button" class="pc ${dept.includes(n)?'on':''}" data-dept="${n}">${dept.includes(n)?`<em>${dept.indexOf(n)+1}</em>`:''}${n}</button>`).join('')+`</div><div class="mini">관심 학과를 고르면 그 학과와 연결되는 과목을 먼저 추천해요 ${hp('학과 이름은 대학마다 조금씩 달라요. 아직 모르겠으면 비워 두어도 돼요. 나중에 바꿔서 추천이 어떻게 달라지는지 볼 수 있어요.')}</div>`;
+  const ch=(k,v,t)=>`<button type="button" class="pc ${(k==='strong'?(me.strong||[]).includes(v):me[k]===v)?'on':''}" data-me="${k}:${v}">${t||v}</button>`;
+  h+=`<h3 class="step"><i>3</i>나의 상태 <small class="opt">선택</small></h3><div class="qs"><label>💪 자신 있는 교과 (여러 개 가능)</label><div class="pcs">${['국어','수학','영어','사회','과학'].map(x=>ch('strong',x)).join('')}</div><label>📊 내신 상황</label><div class="pcs">${ch('grade','worry','걱정돼요')}${ch('grade','mid','보통이에요')}${ch('grade','good','자신 있어요')}</div><label>🧭 진로</label><div class="pcs">${ch('sure','sure','확실해요')}${ch('sure','unsure','고민 중이에요')}</div></div>`}
+ h+=`<h3 class="step"><i>${f?4:2}</i>나의 2학년 선택과목</h3><div class="legend">${Object.keys(SUBJ_COLOR).map(g=>`<span><i class="dot" style="background:${SUBJ_COLOR[g]}"></i>${g}</span>`).join('')}</div><div class="mini">★ 내 진로 추천 · 📌 <b>확률과 통계는 수능 필수</b> ${hp('2학년 1학기와 2학기에 같은 과목이 함께 나오지만 한 과목은 한 번만 들을 수 있어요. 다른 학기에서 이미 고른 과목은 흐리게 표시돼요.<br><br>★는 선택한 진로에 도움이 되는 과목이에요. 아래 <b>추천 이유</b>에서 이유를 볼 수 있어요.<br><br>확률과 통계는 수능 필수라서 2학년 1·2학기 중 한 번은 꼭 들어야 해요.')}</div>`;
  ['s1','s2','s3'].forEach(k=>{
   const s=SLOTS[k],ch=sel[k]||[],rec=f?f[k]:[],rn=rec.map(x=>x[0]);
   h+=`<div class="box"><div class="hd"><b class="tt">${s.t}<small>${s.sem}</small></b>${pick(s,ch.length)}</div>`+Object.keys(SUBJ_GROUPS).filter(g=>s.c.some(n=>SUBJ_OF[n]===g)).map(g=>`<div class="gl"><i class="dot" style="background:${SUBJ_COLOR[g]}"></i>${g}</div><div class="cs">`+s.c.filter(n=>SUBJ_OF[n]===g).map(n=>{const other=(k==='s2'?sel.s3:k==='s3'?sel.s2:[])||[];const dup=other.includes(n);const pd=new Set(BASE);if(k==='s3'){FIXED['2-1'].forEach(x=>pd.add(nz(x)));[...(sel.s1||[]),...(sel.s2||[])].forEach(x=>pd.add(nz(x)))}const ms=(k==='s2'||k==='s3')?missing(n,pd):[];const lock=ms.length>0&&!ch.includes(n);const dis=dup||lock;return `<button class="c ${rn.includes(n)?'core':''} ${ch.includes(n)?'sel':''} ${lock?'lock':''}" data-k="${k}" data-n="${n}" ${dis?'disabled':''}>${dot(n)}${n}${ci(n)}${lock?`<small>🔒 ${ms[0].join(' 또는 ')} 먼저</small>`:''}</button>`}).join('')+`</div>`).join('')+``;
@@ -88,7 +123,7 @@ function view1(){
 }
 function view2(){
  const f=FD(),n=['s1','s2','s3'].reduce((a,k)=>a+(sel[k]||[]).length,0);
- const sk=['s2','s3'].some(k=>(sel[k]||[]).includes('확률과 통계'));return `<h2>2. 무엇을 추천받을까요?</h2>${sk?'':'<div class="note">⚠️ <b>확률과 통계</b>(수능 필수)를 아직 선택하지 않았어요.</div>'}<div class="sum"><b>${f.icon} ${f.name}</b> · 2학년 선택과목 ${n}개${n?' · '+['s1','s2','s3'].flatMap(k=>sel[k]||[]).join(', '):''}</div><div class="menu"><button class="mc" data-go="a"><i>📘</i><div><b>3학년 선택과목 추천</b><span>3학년 1·2학기에 들을 선택과목</span></div></button><button class="mc" data-go="b"><i>🤝</i><div><b>학기별 공동교육과정 추천</b><span>2-1 · 2-2 · 3-1 학기마다 3개씩</span></div></button><button class="mc" data-go="c"><i>🎯</i><div><b>나의 진로 추천</b><span>대학별 학과 · 직업 · 자격증</span></div></button></div><div class="nav"><button class="btn ghost" data-go="1">← 내 정보 수정</button><span></span></div>`;
+ const sk=['s2','s3'].some(k=>(sel[k]||[]).includes('확률과 통계'));return `<h2>2. 무엇을 추천받을까요?</h2>${sk?'':'<div class="note">⚠️ <b>확률과 통계</b>(수능 필수)를 아직 선택하지 않았어요.</div>'}<div class="sum"><b>${f.icon} ${f.name}</b> · 2학년 선택과목 ${n}개${n?' · '+['s1','s2','s3'].flatMap(k=>sel[k]||[]).join(', '):''}</div><div class="menu"><button class="mc" data-go="a"><i>📘</i><div><b>3학년 선택과목 추천</b><span>3학년 1·2학기에 들을 선택과목</span></div></button><button class="mc" data-go="b"><i>🤝</i><div><b>학기별 공동교육과정 추천</b><span>2-1 · 2-2 · 3-1 학기마다 3개씩</span></div></button><button class="mc" data-go="c"><i>🎯</i><div><b>나의 진로 알아보기</b><span>학과 · 직업 · 자격증</span></div></button><button class="mc" data-go="d"><i>📋</i><div><b>나의 로드맵 카드</b><span>한 장으로 정리 · 인쇄·저장 · 상담용</span></div></button></div><div class="nav"><button class="btn ghost" data-go="1">← 내 정보 수정</button><span></span></div>`;
 }
 function viewHome(){return `<div class="home"><button type="button" class="hc h1" data-go="road"><i>1</i><div><b>3학년 선택과목 및 학기별 공동교육과정 추천,<br>나의 진로 알아보기</b></div><em>›</em></button>
  <a class="hc h2" href="https://enrollment-cne.vercel.app/" target="_blank" rel="noopener"><i>2</i><div><b>공동교육과정 수강신청</b><span>신청 기간 ~12월 10일까지</span></div><em>›</em></a>
@@ -99,16 +134,19 @@ function render(){
  if(step===0)h+=viewHome();
  else if(step===1||!FD())h+=view1();
  else if(step===2)h+=view2();
- else{const f=FD();h+=step==='a'?view3(f):step==='b'?coHtml(f):viewCareer(f);
+ else{const f=FD();h+=step==='a'?view3(f):step==='b'?coHtml(f):step==='d'?viewCard(f):viewCareer(f);
   h+=`<div class="tip">💬 고민될 때는 <b>담임·진로진학부 선생님과 상담</b>해서 정하세요. ${hp('이 추천은 참고 자료예요. 최종 선택은 내 진로 계획과 지망 대학의 안내를 함께 보고, 상담을 거쳐 결정하는 것이 좋아요.')}</div><div class="nav"><button class="btn ghost" data-go="2">← 메뉴로 돌아가기</button><button class="btn ghost" data-go="1">내 정보 수정</button></div>`}
  $('#app').innerHTML=h;
- document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{cur=b.dataset.f;save();render()});
+ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(cur!==b.dataset.f)dept=[];cur=b.dataset.f;save();render()});
+ document.querySelectorAll('[data-dept]').forEach(b=>b.onclick=()=>{const n=b.dataset.dept,i=dept.indexOf(n);if(i>=0)dept.splice(i,1);else if(dept.length<3)dept.push(n);save();const y=scrollY;render();scrollTo(0,y)});
+ document.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.me.split(':');if(k==='strong'){const a=me.strong||(me.strong=[]),i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v)}else me[k]=me[k]===v?undefined:v;save();const y=scrollY;render();scrollTo(0,y)});
  document.querySelectorAll('.c[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,n=b.dataset.n;sel[k]=sel[k]||[];const i=sel[k].indexOf(n);i>=0?sel[k].splice(i,1):sel[k].push(n);save();const y=scrollY;render();scrollTo(0,y)});
  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;step=g==='road'?((cur&&okAll())?2:1):g==='0'?0:g==='1'?1:g==='2'?2:g;save();render();scrollTo(0,0)});
+ const pr=$('#pr');if(pr)pr.onclick=()=>window.print();
  const nx=$('#nx');if(nx)nx.onclick=()=>{if(!okAll())return;step=2;save();render();scrollTo(0,0)};
 }
 function coHtml(f){
- const R=recommend(f.id,sel);
+ const R=recommend(f.id,sel,boostNames());
  const any=Object.values(sel).some(a=>a&&a.length);
  let h=`<h2>🤝 학기별 공동교육과정 추천</h2><a class="apply" href="https://enrollment-cne.vercel.app/" target="_blank" rel="noopener">📢 신청 ~12/10 · 눌러서 신청하러 가기 →</a><div class="sub">학기마다 최대 3개, 마땅한 과목이 없으면 적게 추천해요. <b>과목 이름을 누르면</b> 자세한 설명이 나와요 ${hp('<b>2학년 1학기</b>: 내년 1학년 대상 개설 목록('+OFFERED.length+'과목)<br><b>3학년 1학기</b>: 올해 2학년의 내년 3-1 개설 목록('+OFFERED2.length+'과목)<br><b>2학년 2학기</b>: 개설 목록이 아직 없어 두 목록을 합친 예상 추천<br><br>3학년 2학기는 보통 공동교육과정을 듣지 않아 추천하지 않아요. 우리 학교에서 여는 과목(물리학·화학·실험 등)은 공동교육과정으로 신청할 수 없어 뺐어요.<br><br>선수과목이 필요한 과목은 그 과목을 들은 <b>다음 학기</b>부터 추천해요.')}${any?'':' <b>(2학년 과목을 입력하면 더 정확해요)</b>'}</div>`;
  R.forEach((r,i)=>{

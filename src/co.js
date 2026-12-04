@@ -93,7 +93,7 @@ const AUTO={
 };
 const subOf=n=>{const o=OFFERED.concat(OFFERED2).find(o=>nz(o.name)===nz(n));return o?o.sub:''};
 const PHYS=['물리학','역학과 에너지','전자기와 양자','물리학 실험'];
-function recommend(fid,sel,pri){
+function recommend(fid,sel,boost){
  const taken=new Set();Object.values(sel||{}).forEach(a=>a.forEach(n=>taken.add(nz(n))));
  const done=new Set(BASE);const res=[];
  const order=['2-1','2-2','3-1'];
@@ -105,7 +105,7 @@ function recommend(fid,sel,pri){
   const avail=OFFERED.filter(o=>true);
   const pool=sem==='3-1'?OFFERED2:sem==='2-2'?OFFERED22:OFFERED;const base=(sem==='3-1'?(EXTRA3[fid]||[]):[]).concat(PRIO[fid]||[]);
   const find=n=>base.find(x=>nz(x[0])===nz(n));
-  const first=(AUTO[fid]||[]).map(n=>{const x=find(n);return x?[n,x[1],x[2]]:[n,'앞 학기에 들은 기초 과목을 이어서 심화할 수 있어요.']});
+  const first=(AUTO[fid]||[]).concat((boost||[]).filter(n=>!(AUTO[fid]||[]).includes(n))).map(n=>{const x=find(n);return x?[n,x[1],x[2]]:[n,(AUTO[fid]||[]).includes(n)?'앞 학기에 들은 기초 과목을 이어서 심화할 수 있어요.':'내가 고른 관심 학과와 연결되는 과목이에요.']});
   let prio;
   if(HUMF.includes(fid)){const gen=base.filter(x=>!SPECIAL.test(subOf(x[0]))),spc=base.filter(x=>SPECIAL.test(subOf(x[0])));prio=first.concat(gen,EXTRA_G[fid]||[],spc)}
   else if(fid==='it'){const pp=[['고급 물리학','물리학을 포함해 물리 2과목을 잘 들었다면 반도체·AI 하드웨어·공학 쪽으로 심화할 수 있어요.']];prio=first.concat(base.slice(0,2),pp,base.slice(2))}
