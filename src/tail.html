@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s);
 let cur=null, sel={}, step=0, pri={};
 const KEY='oy2';
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');cur=s.cur||null;sel=s.sel||{};step=s.step===undefined?0:s.step;pri=s.pri||{};if(step!==0&&step!==1&&!cur)step=1;if(step!==0&&step!==1&&!okAll())step=1}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');cur=s.cur||null;sel=s.sel||{};step=0;pri=s.pri||{}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({cur,sel,step,pri}))}catch(e){}}
 const hp=x=>`<button type="button" class="q" data-tip="${x.replace(/"/g,'&quot;')}" aria-label="설명 보기">?</button>`;
 const pick=(s,n)=>`<span class="pick ${n===undefined?'':n===s.pick?'ok':n>s.pick?'over':''}"><b>${s.pick}개</b> 선택${n===undefined?'':` <em>${n}/${s.pick}</em>`}</span>`;
